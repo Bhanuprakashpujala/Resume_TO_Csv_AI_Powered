@@ -9,7 +9,7 @@ import time
 from typing import TypedDict, Annotated
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-# ------------------ ENV SETUP ------------------
+
 load_dotenv()
 os.environ["GOOGLE_API_KEY"] = os.getenv("GOOGLE_API_KEY")
 
@@ -26,7 +26,7 @@ class Output(TypedDict):
 
 model_with_structured = model.with_structured_output(Output)
 
-# ------------------ UI ------------------
+
 st.set_page_config(
     page_title="Resume ZIP Processor",
     page_icon="📄",
@@ -51,7 +51,7 @@ uploaded_zip = st.file_uploader(
 
 process = st.button("🚀 Process Resumes", use_container_width=True)
 
-# ------------------ PROCESSING ------------------
+
 if process:
     if uploaded_zip is None:
         st.warning("Please upload a ZIP file.")
@@ -63,11 +63,11 @@ if process:
             os.makedirs(extract_folder, exist_ok=True)
 
             try:
-                # Extract ZIP
+                
                 with zipfile.ZipFile(uploaded_zip, "r") as zip_ref:
                     zip_ref.extractall(extract_folder)
 
-                # Process PDFs
+               
                 for file in os.listdir(extract_folder):
                     if file.lower().endswith(".pdf"):
                         file_path = os.path.join(extract_folder, file)
@@ -76,12 +76,11 @@ if process:
                         text = ""
                         for page in doc:
                             text += page.get_text()
-                        doc.close()  # 🔴 IMPORTANT FOR WINDOWS
-
+                        doc.close()  
                         data.append(model_with_structured.invoke(text))
                         time.sleep(5)
 
-                # Create CSV (in-memory)
+                
                 df = pd.DataFrame(data)
                 csv_data = df.to_csv(index=False)
 
@@ -96,6 +95,5 @@ if process:
                 )
 
             finally:
-                # Safe cleanup
                 time.sleep(1)
                 shutil.rmtree(extract_folder, ignore_errors=True)
